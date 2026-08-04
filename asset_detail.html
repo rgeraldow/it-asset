@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0075be" />
+<title>Asset Information — ANDRITZ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --brand-blue:#0075be;
+    --brand-blue-75:#4098ce;
+    --brand-blue-50:#7fbade;
+    --brand-blue-25:#bfdcef;
+    --brand-navy:#003a70;
+    --brand-navy-75:#406b94;
+    --brand-navy-50:#7f9cb7;
+    --brand-navy-25:#bfcedb;
+    --bg-tint:#f4f8fb;
+    --ink:#0d1b2a;
+    --slate:#5b6b82;
+    --white:#ffffff;
+    --green:#1E9E63; --green-bg:#E4F7EC;
+    --amber:#C98A0B; --amber-bg:#FDF3DF;
+    --gray:#6B7686; --gray-bg:#EEF0F3;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body{ margin:0; padding:0; }
+  body{
+    font-family: Arial, Helvetica, sans-serif;
+    background:var(--bg-tint);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .topbar{
+    background:var(--white);
+    padding:14px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-bottom:1px solid var(--brand-blue-25);
+  }
+  .topbar img{ height:24px; width:auto; display:block; }
+  .page{
+    width:100%;
+    max-width:440px;
+    margin:0 auto;
+    padding:20px 16px 40px;
+  }
+  .card{
+    background:var(--white);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 10px 26px rgba(0,58,112,0.14);
+  }
+  .hero{
+    position:relative;
+    background:linear-gradient(135deg, var(--brand-blue), var(--brand-navy));
+    padding:24px 22px 20px;
+    color:#fff;
+    overflow:hidden;
+  }
+  .blobs{ position:absolute; inset:0; width:100%; height:100%; }
+  .eyebrow{
+    position:relative;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:2px;
+    opacity:0.85;
+    text-transform:uppercase;
+  }
+  .subtitle{
+    position:relative;
+    font-size:19px;
+    font-weight:700;
+    margin-top:4px;
+  }
+  .asset-tag{
+    position:relative;
+    display:inline-block;
+    margin-top:14px;
+    padding:7px 14px;
+    background:rgba(255,255,255,0.16);
+    border:1px solid rgba(255,255,255,0.4);
+    border-radius:10px;
+    font-weight:700;
+    letter-spacing:1.2px;
+    font-size:14px;
+    word-break:break-word;
+  }
+  .body-content{ padding:20px 20px 24px; min-height:120px; }
+  .state{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:10px;
+    padding:26px 8px;
+    color:var(--slate);
+  }
+  .spinner{
+    width:26px; height:26px;
+    border-radius:50%;
+    border:3px solid var(--brand-blue-25);
+    border-top-color:var(--brand-blue);
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .badges{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .pill{
+    font-size:12px;
+    font-weight:700;
+    padding:5px 12px;
+    border-radius:100px;
+    letter-spacing:0.3px;
+  }
+  h1.name{
+    font-size:20px;
+    font-weight:700;
+    margin:0 0 16px;
+    line-height:1.35;
+    word-break:break-word;
+  }
+  .field{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    padding:12px 0;
+    border-top:1px solid #EEF1F5;
+  }
+  .field:first-of-type{ border-top:none; }
+  .field .label{
+    font-size:13px;
+    color:var(--slate);
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .field .value{
+    font-size:14px;
+    font-weight:400;
+    text-align:right;
+    color:var(--ink);
+    word-break:break-word;
+  }
+  .desc-box{
+    margin-top:16px;
+    padding:12px 14px;
+    background:var(--bg-tint);
+    border-radius:12px;
+    font-size:13px;
+    color:var(--slate);
+    line-height:1.55;
+    word-break:break-word;
+  }
+  .footer{
+    text-align:center;
+    font-size:12px;
+    color:var(--slate);
+    margin-top:18px;
+    line-height:1.6;
+    padding:0 12px;
+  }
+  .error-icon{
+    width:42px;height:42px;border-radius:50%;
+    background:var(--amber-bg); color:var(--amber);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px; font-weight:800;
+  }
+
+  @media (max-width:360px){
+    .page{ padding:14px 10px 32px; }
+    .hero{ padding:20px 18px 16px; }
+    .body-content{ padding:18px 16px 20px; }
+    h1.name{ font-size:18px; }
+    .subtitle{ font-size:17px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <img src="logo.png" alt="ANDRITZ" />
+  </div>
+
+  <div class="page">
+    <div class="card">
+      <div class="hero">
+        <svg class="blobs" viewBox="0 0 400 160" preserveAspectRatio="none">
+          <circle cx="360" cy="10" r="90" fill="#ffffff" opacity="0.08"/>
+          <circle cx="30" cy="150" r="60" fill="#ffffff" opacity="0.06"/>
+          <circle cx="320" cy="140" r="34" fill="#ffffff" opacity="0.10"/>
+        </svg>
+        <div class="eyebrow">PT ANDRITZ Indonesia</div>
+        <div class="subtitle">IT Asset Information</div>
+        <div class="asset-tag" id="assetTagBadge">—</div>
+      </div>
+      <div class="body-content" id="bodyContent">
+        <div class="state" id="loadingState">
+          <div class="spinner"></div>
+          <div>Memuat data asset...</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">PT ANDRITZ Indonesia · IT Asset Management</div>
+  </div>
+
+<script>
+  // ==== KONFIGURASI ====
+  const EXCEL_FILE_URL = 'Assets.xlsx';
+
+  const CANDIDATES = {
+    assetNumber: ['asset number', 'assetnumber', 'asset no', 'id'],
+    category: ['category', 'asset category'],
+    assetName: ['asset name', 'assetname', 'name'],
+    status: ['status'],
+    description: ['description'],
+    assignDate: ['assign date', 'assigndate']
+  };
+
+  function normKey(s){
+    return (s || '').toString().toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+
+  function findField(row, candidates){
+    const keys = Object.keys(row);
+    for (const key of keys){
+      const nk = normKey(key);
+      for (const cand of candidates){
+        if (nk === normKey(cand)) return row[key];
+      }
+    }
+    return undefined;
+  }
+
+  function normVal(s){
+    return (s || '').toString().trim().toUpperCase();
+  }
+
+  function formatDate(d){
+    if (d === undefined || d === null || d === '') return '-';
+    if (typeof d === 'number'){
+      const parsed = XLSX.SSF.parse_date_code(d);
+      if (!parsed) return String(d);
+      return String(parsed.d).padStart(2,'0') + '/' + String(parsed.m).padStart(2,'0') + '/' + parsed.y;
+    }
+    if (d instanceof Date){
+      return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+    }
+    return String(d);
+  }
+
+  function parseDescription(desc){
+    if (!desc) return { spec: '-', snLabel: '', snValue: '' };
+    const text = String(desc);
+    const m = text.match(/^(.+?),?\s*(SN|Imei)\s*:\s*([A-Za-z0-9]+)/i);
+    if (m){
+      return { spec: m[1].trim(), snLabel: m[2].toUpperCase(), snValue: m[3].trim() };
+    }
+    return { spec: text.trim(), snLabel: '', snValue: '' };
+  }
+
+  function statusStyle(status){
+    const s = normVal(status);
+    if (s.includes('ACTIVE')) return { fg:'var(--green)', bg:'var(--green-bg)' };
+    if (s.includes('MAINTENANCE') || s.includes('REPAIR')) return { fg:'var(--amber)', bg:'var(--amber-bg)' };
+    if (s.includes('DISPOSED') || s.includes('RETIRED')) return { fg:'var(--gray)', bg:'var(--gray-bg)' };
+    return { fg:'var(--brand-blue)', bg:'var(--brand-blue-25)' };
+  }
+
+  function getParam(names){
+    const params = new URLSearchParams(window.location.search);
+    for (const n of names){
+      const v = params.get(n);
+      if (v) return v;
+    }
+    return null;
+  }
+
+  function renderNotFound(message){
+    document.getElementById('assetTagBadge').textContent = '—';
+    document.getElementById('bodyContent').innerHTML =
+      '<div class="state">' +
+        '<div class="error-icon">!</div>' +
+        '<div style="font-weight:700;color:var(--ink);">Asset tidak ditemukan</div>' +
+        '<div style="max-width:280px;">' + message + '</div>' +
+      '</div>';
+  }
+
+  function renderAsset(row){
+    const assetNumber = findField(row, CANDIDATES.assetNumber) || '-';
+    const category = findField(row, CANDIDATES.category) || '-';
+    const assetName = findField(row, CANDIDATES.assetName) || '-';
+    const status = findField(row, CANDIDATES.status) || '-';
+    const description = findField(row, CANDIDATES.description);
+    const assignDateRaw = findField(row, CANDIDATES.assignDate);
+
+    const parsedDesc = parseDescription(description);
+    const st = statusStyle(status);
+
+    document.getElementById('assetTagBadge').textContent = assetNumber;
+
+    document.getElementById('bodyContent').innerHTML =
+      '<div class="badges">' +
+        '<span class="pill" style="color:' + st.fg + ';background:' + st.bg + ';">' + status + '</span>' +
+        '<span class="pill" style="color:var(--brand-blue);background:var(--brand-blue-25);">' + category + '</span>' +
+      '</div>' +
+      '<h1 class="name">' + assetName + '</h1>' +
+      '<div class="field">' +
+        '<div class="label">Serial / IMEI</div>' +
+        '<div class="value">' + (parsedDesc.snValue ? (parsedDesc.snLabel + ': ' + parsedDesc.snValue) : '-') + '</div>' +
+      '</div>' +
+      '<div class="field">' +
+        '<div class="label">Assign Date</div>' +
+        '<div class="value">' + formatDate(assignDateRaw) + '</div>' +
+      '</div>' +
+      '<div class="desc-box">' + parsedDesc.spec + '</div>';
+  }
+
+  async function init(){
+    const assetId = getParam(['id', 'ID', 'AssetID', 'assetId']);
+
+    if (!assetId){
+      renderNotFound('Scan QR code pada stiker asset untuk melihat detailnya di sini.');
+      return;
+    }
+
+    try {
+      const res = await fetch(EXCEL_FILE_URL);
+      if (!res.ok) throw new Error('fetch-failed');
+      const buffer = await res.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+      const firstSheetName = workbook.SheetNames[0];
+      const sheet = workbook.Sheets[firstSheetName];
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+      const match = rows.find(function(r){
+        return normVal(findField(r, CANDIDATES.assetNumber)) === normVal(assetId);
+      });
+
+      if (!match){
+        renderNotFound('Asset Number "' + assetId + '" tidak ada di data. Cek kembali QR code.');
+        return;
+      }
+
+      renderAsset(match);
+    } catch (err){
+      renderNotFound('Gagal memuat data asset. Periksa koneksi internet.');
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
